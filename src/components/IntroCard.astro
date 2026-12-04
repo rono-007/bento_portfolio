@@ -55,7 +55,7 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
           class="portrait turntable"
           style={`--turntable-image: url("${portrait}")`}
           role="img"
-          aria-label="Animated 3D pixel-art avatar of Ranajoy. Move your pointer horizontally over the avatar to rotate it."
+          aria-label="3D pixel-art avatar of Ranajoy. Move your pointer from the center toward either side to rotate it up to 180 degrees in either direction."
           data-frame="0"
         />
       ) : (
@@ -131,7 +131,13 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
       1,
       Math.max(0, (clientX - bounds.left) / bounds.width),
     );
-    const frame = Math.round(progress * (FRAME_COUNT - 1));
+    // The source animation is one 360° turn: frame 0 is front and frame 60
+    // is the back. Map each half of the portrait to a 180° sweep, reversing
+    // the frame order on the left so either side rotates away from the front.
+    const frame =
+      progress < 0.5
+        ? (60 + Math.round(progress * 120)) % FRAME_COUNT
+        : Math.round((progress - 0.5) * 120);
     element.dataset.frame = String(frame);
     const column = frame % COLUMNS;
     const row = Math.floor(frame / COLUMNS);

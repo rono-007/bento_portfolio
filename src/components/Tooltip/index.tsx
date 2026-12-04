@@ -1,4 +1,4 @@
-import { type JSX, Show, createSignal } from "solid-js";
+import { type JSX, Show, createSignal, onCleanup } from "solid-js";
 
 type Props = {
   children?: JSX.Element;
@@ -36,23 +36,33 @@ function Tooltip(props: Props) {
   ];
 
   const currentMessage = () =>
-    messages[Math.min(clickCount(), messages.length - 1)];
+    messages[Math.min(clickCount() - 1, messages.length - 1)];
+
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function showMessage() {
+    setClickCount((count) => count + 1);
+    setIsVisible(true);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => setIsVisible(false), 2500);
+  }
+
+  onCleanup(() => clearTimeout(hideTimer));
 
   return (
     <div class={`h-full relative inline-block ${props.class ?? ""}`}>
-      <div
-        class="h-full"
-        onPointerDown={() => {
-          setIsVisible(!isVisible());
-          if (isVisible()) setClickCount((count) => count + 1);
-        }}
-        onPointerUp={() => setIsVisible(false)}
-      >
+      <div class="h-full" on:click={showMessage}>
         {props.children}
       </div>
 
+      <span class="sr-only" role="status">
+        {isVisible() ? currentMessage() : ""}
+      </span>
       <Show when={isVisible()}>
-        <div class="tt-shell absolute left-1/2 -translate-x-1/2 -translate-y-26 mt-1 z-10">
+        <div
+          class="tt-shell absolute left-1/2 -translate-x-1/2 -translate-y-26 mt-1 z-10 pointer-events-none"
+          aria-hidden="true"
+        >
           <div class="tt--ns w-auto max-h-[70px] p-2 bg-black text-white text-center rounded-lg shadow-custom shadow-primary-500 border border-primary-500 whitespace-normal after:content-[''] after:block after:rotate-45 after:w-4 after:h-4 after:shadow-custom after:shadow-primary-500 after:absolute after:-bottom-2 after:-translate-x-1/2 after:left-1/2 after:bg-black after:z-20">
             <p class="w-max">{currentMessage()}</p>
           </div>

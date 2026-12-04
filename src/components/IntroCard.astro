@@ -1,6 +1,8 @@
 ---
 import Card from "./Card/index.astro";
 import { Icon } from "astro-icon/components";
+import Button from "./Button.astro";
+import Tooltip from "./Tooltip/index";
 import { SITE } from "../site-config";
 
 const portraits = import.meta.glob<string>(
@@ -30,23 +32,30 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
         5.61K+ visitors in 30 days, and worked on retail demand forecasting and ECG
         analysis.
       </p>
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 text-sm">
-        <a
+      <div
+        class="intro-actions flex flex-wrap items-center gap-2 mt-5 lg:gap-4"
+      >
+        <Button
           href={SITE.links.github}
           target="_blank"
           rel="me noopener"
-          class="inline-flex items-center gap-2 hover:text-primary-400"
+          aria-label="GitHub profile"
         >
-          <Icon name="pixel-github" class="h-4 w-4" /> GitHub
-        </a>
-        <a
+          <Icon name="pixel-github" class="block size-5" aria-hidden="true" />
+        </Button>
+        <Button
           href={SITE.links.linkedin}
           target="_blank"
           rel="me noopener"
-          class="inline-flex items-center gap-2 hover:text-primary-400"
+          aria-label="LinkedIn profile"
         >
-          <Icon name="pixel-linkedin" class="h-4 w-4" /> LinkedIn
-        </a>
+          <Icon name="pixel-linkedin" class="block size-5" aria-hidden="true" />
+        </Button>
+        <Tooltip client:visible>
+          <Button type="button" aria-label="Show an Easter egg message">
+            <Icon name="pixel-laugh" class="block size-5" aria-hidden="true" />
+          </Button>
+        </Tooltip>
       </div>
     </div>
     {
@@ -75,6 +84,12 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
 </Card>
 
 <style>
+  .intro-actions :global(.btn-shell:has(.btn--ns:focus-visible)) {
+    outline: 2px solid var(--primary-400);
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+  }
+
   .portrait {
     display: block;
     width: clamp(9.375rem, 22vw, 16.25rem);

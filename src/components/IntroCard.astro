@@ -132,12 +132,12 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
       Math.max(0, (clientX - bounds.left) / bounds.width),
     );
     // The source animation is one 360° turn: frame 0 is front and frame 60
-    // is the back. Map each half of the portrait to a 180° sweep, reversing
-    // the frame order on the left so either side rotates away from the front.
+    // is the back. Sweep the left and right halves in the opposite winding
+    // order so dragging from right to left reverses the avatar's rotation.
     const frame =
       progress < 0.5
-        ? (60 + Math.round(progress * 120)) % FRAME_COUNT
-        : Math.round((progress - 0.5) * 120);
+        ? (60 - Math.round(progress * 120) + FRAME_COUNT) % FRAME_COUNT
+        : (FRAME_COUNT - Math.round((progress - 0.5) * 120)) % FRAME_COUNT;
     element.dataset.frame = String(frame);
     const column = frame % COLUMNS;
     const row = Math.floor(frame / COLUMNS);

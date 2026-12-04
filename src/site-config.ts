@@ -22,6 +22,7 @@ export const SITE = {
     github: "https://github.com/rono-007",
     linkedin: "https://www.linkedin.com/in/Ranajoy-Nag",
     email: "iemrono2022@gmail.com",
+    instagram: "https://www.instagram.com/monoc_/",
   },
   skills: [
     {

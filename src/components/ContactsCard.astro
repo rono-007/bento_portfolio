@@ -2,6 +2,12 @@
 import { Icon } from "astro-icon/components";
 import Card from "./Card/index.astro";
 import { SITE } from "../site-config";
+
+const profiles = [
+  { label: "GitHub", icon: "pixel-github", href: SITE.links.github },
+  { label: "LinkedIn", icon: "pixel-linkedin", href: SITE.links.linkedin },
+  { label: "Instagram", icon: "instagram", href: SITE.links.instagram },
+];
 ---
 
 <Card colSpan="md:col-span-1" class="pad-lg">
@@ -9,30 +15,49 @@ import { SITE } from "../site-config";
     <header class="flex items-center">
       <h2 class="text-white text-xl font-bold">Contact</h2>
     </header>
-    <address class="flex flex-col mt-4 fit-box">
-      <div class="flex items-center gap-1.5">
-        <a
-          href={`mailto:${SITE.links.email}`}
-          class="hover:text-primary-400 text-sm break-words fit-line [--fit-min:0.75rem] [--fit-max:0.875rem] [--fit-ratio:14.2] [--fit-reserve:24px]"
-        >
-          {SITE.links.email}
-        </a>
-        <button
-          type="button"
-          class="copy-email hit-area flex-none p-0.5 -m-0.5 text-darkslate-300 hover:text-primary-400 focus-visible:text-primary-400 transition-colors duration-150"
-          data-email={SITE.links.email}
-          aria-label="Copy email address"
-          title="Copy email"
-        >
-          <Icon name="pixel-copy" class="copy-icon block w-3.5 h-3.5" />
-          <Icon
-            name="pixel-check"
-            class="check-icon hidden w-3.5 h-3.5 text-primary-400"
-          />
-          <span class="sr-only" aria-live="polite"></span>
-        </button>
-      </div>
-      <p class="text-sm mt-2">
+    <address class="mt-3 not-italic fit-box">
+      <ul class="grid gap-2 m-0 p-0 list-none text-sm">
+        {
+          profiles.map(({ label, icon, href }) => (
+            <li>
+              <a
+                href={href}
+                target="_blank"
+                rel="me noopener"
+                class="contact-link"
+              >
+                <Icon name={icon} class="size-4 shrink-0" aria-hidden="true" />
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="flex items-center gap-2">
+          <a href={`mailto:${SITE.links.email}`} class="contact-link min-w-0">
+            <Icon name="mail" class="size-4 shrink-0" aria-hidden="true" />
+            <span
+              class="fit-line [overflow-wrap:anywhere] [--fit-min:0.75rem] [--fit-max:0.875rem] [--fit-ratio:14.2] [--fit-reserve:48px]"
+            >
+              {SITE.links.email}
+            </span>
+          </a>
+          <button
+            type="button"
+            class="copy-email hit-area flex-none p-0.5 -m-0.5 text-darkslate-300 hover:text-primary-400 focus-visible:text-primary-400 transition-colors duration-150"
+            data-email={SITE.links.email}
+            aria-label="Copy email address"
+            title="Copy email"
+          >
+            <Icon name="pixel-copy" class="copy-icon block w-3.5 h-3.5" />
+            <Icon
+              name="pixel-check"
+              class="check-icon hidden w-3.5 h-3.5 text-primary-400"
+            />
+            <span class="sr-only" aria-live="polite"></span>
+          </button>
+        </li>
+      </ul>
+      <p class="text-xs text-darkslate-300 mt-3">
         {SITE.location.city}, {SITE.location.countryName}
       </p>
     </address>
@@ -67,6 +92,18 @@ import { SITE } from "../site-config";
 </script>
 
 <style>
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 150ms ease-out;
+  }
+
+  .contact-link:hover,
+  .contact-link:focus-visible {
+    color: var(--primary-400);
+  }
+
   .copy-email.is-copied :global(.copy-icon) {
     display: none;
   }

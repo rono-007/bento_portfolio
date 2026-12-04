@@ -60,17 +60,27 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
     </div>
     {
       portrait ? (
-        <div
-          class="portrait turntable"
-          style={`--turntable-image: url("${portrait}")`}
-          role="slider"
-          aria-label="Rotate Ranajoy's avatar"
-          aria-valuemin="-180"
-          aria-valuemax="180"
-          aria-valuenow="0"
-          tabindex="0"
-          data-frame="0"
-        />
+        <div class="portrait-area text-center" data-avatar-motion>
+          <div
+            class="portrait turntable"
+            style={`--turntable-image: url("${portrait}")`}
+            role="slider"
+            aria-label="Rotate Ranajoy's avatar"
+            aria-valuemin="-180"
+            aria-valuemax="180"
+            aria-valuenow="0"
+            tabindex="0"
+            data-frame="0"
+          />
+          <button
+            type="button"
+            class="mt-2 px-2 py-1 text-xs text-darkslate-100 underline underline-offset-4 hover:text-primary-400 focus-visible:text-primary-400"
+            data-avatar-motion-toggle
+            hidden
+          >
+            Float avatar
+          </button>
+        </div>
       ) : (
         <div
           class="monogram hidden lg:grid shrink-0 place-items-center"
@@ -90,13 +100,16 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
     border-radius: 0.5rem;
   }
 
+  .portrait-area {
+    width: clamp(9.375rem, 22vw, 16.25rem);
+    max-width: 40%;
+    flex: none;
+  }
+
   .portrait {
     display: block;
     position: relative;
-    width: clamp(9.375rem, 22vw, 16.25rem);
-    max-width: 40%;
     aspect-ratio: 1;
-    flex: none;
     cursor: ew-resize;
     touch-action: pan-y;
     outline-offset: 4px;
@@ -113,11 +126,16 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
     background-size: 1000% 1200%;
     background-position: var(--turntable-position, 0% 0%);
     background-repeat: no-repeat;
+    animation: avatar-levitate 3s ease-in-out infinite;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .portrait::before {
-      animation: avatar-levitate 3s ease-in-out infinite;
+  .portrait-area[data-avatar-motion="off"] .portrait::before {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-area:not([data-avatar-motion="on"]) .portrait::before {
+      animation: none;
     }
   }
 
@@ -133,7 +151,7 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
       gap: 0.75rem;
     }
 
-    .portrait {
+    .portrait-area {
       order: -1;
       align-self: center;
       max-width: 72%;
@@ -157,6 +175,53 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
 </style>
 
 <script>
+  import { reducedMotionQuery } from "../lib/motion-gate";
+
+  const motionKey = "avatarFloat";
+  const reducedMotion = reducedMotionQuery();
+  let motionOverride: string | null = null;
+  try {
+    motionOverride = localStorage.getItem(motionKey);
+  } catch {
+    // The control still works for this visit when storage is unavailable.
+  }
+
+  function updateAvatarMotion() {
+    const area = document.querySelector<HTMLElement>("[data-avatar-motion]");
+    const button = area?.querySelector<HTMLButtonElement>(
+      "[data-avatar-motion-toggle]",
+    );
+    if (!area || !button) return;
+
+    const enabled =
+      motionOverride === "on" ||
+      (motionOverride !== "off" && !reducedMotion.matches);
+    area.dataset.avatarMotion = enabled ? "on" : "off";
+    button.textContent = enabled ? "Pause float" : "Float avatar";
+    button.hidden = false;
+  }
+
+  document.addEventListener("astro:page-load", updateAvatarMotion);
+  reducedMotion.addEventListener("change", updateAvatarMotion);
+  document.addEventListener("click", (event) => {
+    const button = event.target;
+    if (
+      !(button instanceof HTMLButtonElement) ||
+      !button.matches("[data-avatar-motion-toggle]")
+    )
+      return;
+    const area = button.closest<HTMLElement>("[data-avatar-motion]");
+    if (!area) return;
+
+    motionOverride = area.dataset.avatarMotion === "on" ? "off" : "on";
+    updateAvatarMotion();
+    try {
+      localStorage.setItem(motionKey, motionOverride);
+    } catch {
+      // Keep the choice in memory for this visit.
+    }
+  });
+
   const COLUMNS = 10;
   const ROWS = 12;
   const FRAME_COUNT = COLUMNS * ROWS;

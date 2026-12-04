@@ -673,6 +673,16 @@ body.ns-js-shape .card--ns::before {
   }
 }
 
+@keyframes avatar-levitate {
+  0%,
+  100% {
+    translate: 0 -10px;
+  }
+  50% {
+    translate: 0 10px;
+  }
+}
+
 @keyframes heart-pulse {
   0%,
   40%,

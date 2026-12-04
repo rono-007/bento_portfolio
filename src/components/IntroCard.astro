@@ -92,18 +92,33 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
 
   .portrait {
     display: block;
+    position: relative;
     width: clamp(9.375rem, 22vw, 16.25rem);
     max-width: 40%;
     aspect-ratio: 1;
     flex: none;
-    image-rendering: pixelated;
-    background-image: var(--turntable-image);
-    background-size: 1000% 1200%;
-    background-position: 0% 0%;
-    background-repeat: no-repeat;
     cursor: ew-resize;
     touch-action: pan-y;
     outline-offset: 4px;
+  }
+
+  /* Float the sprite while the pointer and keyboard control stays in place. */
+  .portrait::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    image-rendering: pixelated;
+    background-image: var(--turntable-image);
+    background-size: 1000% 1200%;
+    background-position: var(--turntable-position, 0% 0%);
+    background-repeat: no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait::before {
+      animation: avatar-levitate 3s ease-in-out infinite;
+    }
   }
 
   .turntable:focus-visible {
@@ -157,7 +172,10 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
     element.dataset.frame = String(frame);
     const column = frame % COLUMNS;
     const row = Math.floor(frame / COLUMNS);
-    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`;
+    element.style.setProperty(
+      "--turntable-position",
+      `${(column / (COLUMNS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`,
+    );
   }
 
   function trackPointer(event: PointerEvent) {

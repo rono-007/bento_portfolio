@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import Card from "../components/Card/index.astro";
 import IntroCard from "../components/IntroCard.astro";
 import ContactsCard from "../components/ContactsCard.astro";
+import DesignWorksCard from "../components/DesignWorksCard.astro";
 import ThemeChangeCard from "../components/ThemeChangeCard.astro";
 import TimeZone from "../components/TimeZoneCard.astro";
 import AboutMe from "../components/AboutMe.astro";
@@ -28,26 +29,26 @@ export const prerender = true;
     <IntroCard />
     <ContactsCard />
 
-    <Card
-      href="/works/"
-      colSpan="md:col-span-1 lg:col-span-2"
-      arrowCorner
-      class="pad-lg"
+    <div
+      class="grid gap-2 min-w-0 sm:grid-cols-2 md:grid-cols-1 lg:col-span-2 lg:grid-cols-2"
     >
-      <div
-        slot="background"
-        id="works-bg"
-        class="absolute inset-0 overflow-hidden pointer-events-none"
-        aria-hidden="true"
-      >
-      </div>
-      <div class="pr-5">
-        <h2 class="text-xl md:text-2xl font-bold m-0">Selected projects</h2>
-        <p class="text-sm text-darkslate-100 mt-2">
-          Shiuli, Akkhor, Stock-Wise, and CardioScan AI
-        </p>
-      </div>
-    </Card>
+      <Card href="/works/" colSpan="col-span-1" arrowCorner class="pad-lg">
+        <div
+          slot="background"
+          id="works-bg"
+          class="absolute inset-0 overflow-hidden pointer-events-none"
+          aria-hidden="true"
+        >
+        </div>
+        <div class="pr-5">
+          <h2 class="text-xl font-bold m-0">Selected projects</h2>
+          <p class="text-sm text-darkslate-100 mt-2">
+            Shiuli, Akkhor, Stock-Wise, and CardioScan AI
+          </p>
+        </div>
+      </Card>
+      <DesignWorksCard />
+    </div>
 
     <AboutMe />
     <Card

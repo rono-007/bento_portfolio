@@ -1,0 +1,144 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import BackLink from "../components/BackLink.astro";
+import Layout from "../layouts/Layout.astro";
+import { projectGroups, projectRepoUrl } from "../lib/github-projects";
+import { SITE } from "../site-config";
+
+export const prerender = true;
+
+const caseStudies = new Map(
+  (await getCollection("works")).map(({ id, data }) => [id, data]),
+);
+---
+
+<Layout
+  title="Design Works"
+  description={`Browse projects and public GitHub repositories by ${SITE.author.fullName}.`}
+>
+  <main class="w-full max-w-5xl mx-auto px-6 py-10 text-white">
+    <BackLink href="/" class="mb-8" />
+    <h1 class="text-4xl font-bold mb-2">Design Works</h1>
+    <p class="text-darkslate-100 mb-5">
+      Projects and experiments from my GitHub, with screenshots and case studies
+      where available.
+    </p>
+
+    <nav
+      aria-label="Project groups"
+      class="flex flex-wrap gap-x-5 gap-y-2 mb-8 text-sm"
+    >
+      {
+        projectGroups.map(({ id, title }) => (
+          <a class="project-link" href={`#${id}`}>
+            {title}
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      projectGroups.map((group) => (
+        <section
+          id={group.id}
+          aria-labelledby={`${group.id}-heading`}
+          class="mb-8"
+        >
+          <h2 id={`${group.id}-heading`} class="text-xl font-bold mb-4">
+            {group.title}
+          </h2>
+          <ul class="masonry m-0 p-0 list-none">
+            {group.projects.map(
+              ({ repo, title, description, caseStudy, preview }) => {
+                const details = caseStudy
+                  ? caseStudies.get(caseStudy)
+                  : undefined;
+                const name = title ?? details?.title ?? repo;
+                const summary = description ?? details?.description;
+                return (
+                  <li class="project-tile overflow-hidden rounded-xl border border-darkslate-400 bg-darkslate-500">
+                    {preview && (
+                      <Image
+                        src={preview.image}
+                        alt={preview.alt}
+                        widths={[360, 720]}
+                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+                        class="w-full h-auto block border-b border-darkslate-400"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <div class="p-4">
+                      <h3 class="font-bold m-0 [overflow-wrap:anywhere]">
+                        {name}
+                      </h3>
+                      {summary && (
+                        <p class="text-sm text-darkslate-100 mt-2">{summary}</p>
+                      )}
+                      <div class="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-sm">
+                        {details && (
+                          <a
+                            class="project-link"
+                            href={`/works/${caseStudy}/`}
+                            aria-label={`Read the ${name} case study`}
+                          >
+                            Case study
+                          </a>
+                        )}
+                        <a
+                          class="project-link"
+                          href={projectRepoUrl(repo)}
+                          aria-label={`${repo} on GitHub`}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          GitHub
+                        </a>
+                      </div>
+                    </div>
+                  </li>
+                );
+              },
+            )}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+</Layout>
+
+<style>
+  .masonry {
+    columns: 1;
+    column-gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .masonry {
+      columns: 3;
+    }
+  }
+
+  .project-tile {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+
+  .project-link {
+    color: var(--darkslate-100);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .project-link:hover,
+  .project-link:focus-visible {
+    color: var(--primary-400);
+  }
+</style>

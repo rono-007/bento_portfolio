@@ -11,7 +11,7 @@
   import { reducedMotionQuery } from "../lib/motion-gate";
 
   const AREA_PER_FLAKE = 26000;
-  const MAX_FLAKES = 70;
+  const MAX_FLAKES = 120;
 
   const SPRITES = [
     ["x"],
@@ -70,9 +70,17 @@
   }
 
   function resize() {
+    const nextWidth = window.innerWidth;
+    const nextHeight = window.innerHeight;
+    if (width && height && (nextWidth !== width || nextHeight !== height)) {
+      for (const flake of flakes) {
+        flake.x *= nextWidth / width;
+        flake.y *= nextHeight / height;
+      }
+    }
     dpr = window.devicePixelRatio || 1;
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = nextWidth;
+    height = nextHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const count = Math.min(
@@ -83,9 +91,7 @@
     flakes.length = count;
   }
 
-  function draw(time: number) {
-    const dt = Math.min((time - last) / 1000, 0.1);
-    last = time;
+  function paint(time: number, dt: number) {
     const unit = PIXEL * dpr;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = WARM_WHITE;
@@ -104,28 +110,33 @@
         ctx.fillRect(gx + px * unit, gy + py * unit, unit, unit);
       }
     }
-    frame = requestAnimationFrame(draw);
   }
 
-  function start() {
-    if (frame) return;
-    resize();
-    last = performance.now();
+  function draw(time: number) {
+    const dt = Math.min((time - last) / 1000, 0.1);
+    last = time;
+    paint(time, dt);
     frame = requestAnimationFrame(draw);
   }
 
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   function update() {
-    const show = isFestive() && !reducedMotion.matches;
+    const show = isFestive();
     canvas.hidden = !show;
     if (!show) return stop();
-    if (frame) resize();
-    else start();
+
+    resize();
+    if (reducedMotion.matches) {
+      stop();
+      paint(0, 0);
+    } else if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    }
   }
 
   onLayoutChange(update);

@@ -4,14 +4,14 @@ import { Icon } from "astro-icon/components";
 import { SITE } from "../site-config";
 
 const portraits = import.meta.glob<string>(
-  "../assets/meditating-emoji-3d-transparent.webp",
+  "../assets/meditating-emoji-3d-turntable.webp",
   {
     eager: true,
     import: "default",
     query: "?url&no-inline",
   },
 );
-const portrait = portraits["../assets/meditating-emoji-3d-transparent.webp"];
+const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
 ---
 
 <Card colSpan="md:col-span-2 lg:col-span-3" class="pad-lg">
@@ -51,11 +51,12 @@ const portrait = portraits["../assets/meditating-emoji-3d-transparent.webp"];
     </div>
     {
       portrait ? (
-        <img
-          class="portrait"
-          src={portrait}
-          alt="Animated 3D pixel-art avatar of Ranajoy sitting cross-legged"
-          loading="eager"
+        <div
+          class="portrait turntable"
+          style={`--turntable-image: url("${portrait}")`}
+          role="img"
+          aria-label="Animated 3D pixel-art avatar of Ranajoy. Move your pointer horizontally over the avatar to rotate it."
+          data-frame="0"
         />
       ) : (
         <div
@@ -74,9 +75,21 @@ const portrait = portraits["../assets/meditating-emoji-3d-transparent.webp"];
     display: block;
     width: clamp(9.375rem, 22vw, 16.25rem);
     max-width: 40%;
-    height: auto;
+    aspect-ratio: 1;
     flex: none;
     image-rendering: pixelated;
+    background-image: var(--turntable-image);
+    background-size: 1000% 1200%;
+    background-position: 0% 0%;
+    background-repeat: no-repeat;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    outline-offset: 4px;
+  }
+
+  .turntable:focus-visible {
+    outline: 2px solid var(--primary-400);
+    border-radius: 0.5rem;
   }
 
   @media (max-width: 639px) {
@@ -108,3 +121,42 @@ const portrait = portraits["../assets/meditating-emoji-3d-transparent.webp"];
     background-position: center;
   }
 </style>
+
+<script>
+  const COLUMNS = 10;
+  const FRAME_COUNT = 120;
+  const frameFromPointer = (element: HTMLElement, clientX: number) => {
+    const bounds = element.getBoundingClientRect();
+    const progress = Math.min(
+      1,
+      Math.max(0, (clientX - bounds.left) / bounds.width),
+    );
+    const frame = Math.round(progress * (FRAME_COUNT - 1));
+    element.dataset.frame = String(frame);
+    const column = frame % COLUMNS;
+    const row = Math.floor(frame / COLUMNS);
+    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / 11) * 100}%`;
+  };
+
+  document.addEventListener("pointermove", (event) => {
+    const element = document.querySelector<HTMLElement>(".turntable");
+    if (!element || !element.matches(":hover")) return;
+    frameFromPointer(element, event.clientX);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const element = event.target;
+    if (!(element instanceof HTMLElement) || !element.matches(".turntable"))
+      return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const current = Number(element.dataset.frame ?? 0);
+    const next =
+      (current + (event.key === "ArrowRight" ? 1 : FRAME_COUNT - 1)) %
+      FRAME_COUNT;
+    element.dataset.frame = String(next);
+    const column = next % COLUMNS;
+    const row = Math.floor(next / COLUMNS);
+    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / 11) * 100}%`;
+  });
+</script>

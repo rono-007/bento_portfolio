@@ -3,12 +3,15 @@ import Card from "./Card/index.astro";
 import { Icon } from "astro-icon/components";
 import { SITE } from "../site-config";
 
-const portraits = import.meta.glob<string>("../assets/ranajoy-avatar.webp", {
-  eager: true,
-  import: "default",
-  query: "?url&no-inline",
-});
-const portrait = portraits["../assets/ranajoy-avatar.webp"];
+const portraits = import.meta.glob<string>(
+  "../assets/meditating-emoji-3d-transparent.webp",
+  {
+    eager: true,
+    import: "default",
+    query: "?url&no-inline",
+  },
+);
+const portrait = portraits["../assets/meditating-emoji-3d-transparent.webp"];
 ---
 
 <Card colSpan="md:col-span-2 lg:col-span-3" class="pad-lg">
@@ -51,7 +54,7 @@ const portrait = portraits["../assets/ranajoy-avatar.webp"];
         <img
           class="portrait"
           src={portrait}
-          alt="Pixel-art portrait of Ranajoy wearing glasses and sitting cross-legged"
+          alt="Animated 3D pixel-art avatar of Ranajoy sitting cross-legged"
           loading="eager"
         />
       ) : (

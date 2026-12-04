@@ -54,8 +54,12 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
         <div
           class="portrait turntable"
           style={`--turntable-image: url("${portrait}")`}
-          role="img"
-          aria-label="3D pixel-art avatar of Ranajoy. Move your pointer from the center toward either side to rotate it up to 180 degrees in either direction."
+          role="slider"
+          aria-label="Rotate Ranajoy's avatar"
+          aria-valuemin="-180"
+          aria-valuemax="180"
+          aria-valuenow="0"
+          tabindex="0"
           data-frame="0"
         />
       ) : (
@@ -124,45 +128,67 @@ const portrait = portraits["../assets/meditating-emoji-3d-turntable.webp"];
 
 <script>
   const COLUMNS = 10;
-  const FRAME_COUNT = 120;
-  const frameFromPointer = (element: HTMLElement, clientX: number) => {
-    const bounds = element.getBoundingClientRect();
-    const progress = Math.min(
-      1,
-      Math.max(0, (clientX - bounds.left) / bounds.width),
-    );
-    // The source animation is one 360° turn: frame 0 is front and frame 60
-    // is the back. Sweep the left and right halves in the opposite winding
-    // order so dragging from right to left reverses the avatar's rotation.
-    const frame =
-      progress < 0.5
-        ? (60 - Math.round(progress * 120) + FRAME_COUNT) % FRAME_COUNT
-        : (FRAME_COUNT - Math.round((progress - 0.5) * 120)) % FRAME_COUNT;
+  const ROWS = 12;
+  const FRAME_COUNT = COLUMNS * ROWS;
+  const HALF_TURN = FRAME_COUNT / 2;
+  const DEGREES_PER_FRAME = 360 / FRAME_COUNT;
+
+  function showRotation(element: HTMLElement, step: number) {
+    // The atlas starts at the front, turns right to the back, then uses
+    // mirrored views for the other side. Both extremes share the rear view.
+    const frame = (step + FRAME_COUNT) % FRAME_COUNT;
+    element.setAttribute("aria-valuenow", String(step * DEGREES_PER_FRAME));
+    if (element.dataset.frame === String(frame)) return;
     element.dataset.frame = String(frame);
     const column = frame % COLUMNS;
     const row = Math.floor(frame / COLUMNS);
-    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / 11) * 100}%`;
-  };
+    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`;
+  }
 
-  document.addEventListener("pointermove", (event) => {
-    const element = document.querySelector<HTMLElement>(".turntable");
-    if (!element || !element.matches(":hover")) return;
-    frameFromPointer(element, event.clientX);
-  });
+  function trackPointer(event: PointerEvent) {
+    const element = event.target;
+    if (!(element instanceof HTMLElement) || !element.matches(".turntable"))
+      return;
+    if (!event.isPrimary) return;
+
+    if (event.type === "pointerdown") {
+      if (event.button !== 0) return;
+      element.setPointerCapture(event.pointerId);
+    }
+
+    const { left, width } = element.getBoundingClientRect();
+    if (!width) return;
+    const progress = Math.min(1, Math.max(0, (event.clientX - left) / width));
+    showRotation(element, Math.round((2 * progress - 1) * HALF_TURN));
+  }
+
+  document.addEventListener("pointerdown", trackPointer);
+  document.addEventListener("pointermove", trackPointer);
 
   document.addEventListener("keydown", (event) => {
     const element = event.target;
     if (!(element instanceof HTMLElement) || !element.matches(".turntable"))
       return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const step =
+      Number(element.getAttribute("aria-valuenow")) / DEGREES_PER_FRAME;
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft":
+        next = Math.max(-HALF_TURN, step - 1);
+        break;
+      case "ArrowRight":
+        next = Math.min(HALF_TURN, step + 1);
+        break;
+      case "Home":
+        next = -HALF_TURN;
+        break;
+      case "End":
+        next = HALF_TURN;
+        break;
+      default:
+        return;
+    }
     event.preventDefault();
-    const current = Number(element.dataset.frame ?? 0);
-    const next =
-      (current + (event.key === "ArrowRight" ? 1 : FRAME_COUNT - 1)) %
-      FRAME_COUNT;
-    element.dataset.frame = String(next);
-    const column = next % COLUMNS;
-    const row = Math.floor(next / COLUMNS);
-    element.style.backgroundPosition = `${(column / (COLUMNS - 1)) * 100}% ${(row / 11) * 100}%`;
+    showRotation(element, next);
   });
 </script>

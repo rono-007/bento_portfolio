@@ -65,7 +65,12 @@ export const prerender = true;
       </p>
     </Card>
 
-    <Card colSpan="md:col-span-2" title="Education" class="pad-lg">
+    <Card
+      colSpan="md:col-span-2"
+      rowSpan="lg:row-span-2"
+      title="Education"
+      class="pad-lg"
+    >
       <h3 class="font-bold mt-3">B.Tech in Computer Science and Engineering</h3>
       <p class="text-sm text-darkslate-100 mt-1">
         University of Engineering &amp; Management · 2022–2026
@@ -84,18 +89,5 @@ export const prerender = true;
     </Card>
     <TimeZone />
     <ThemeChangeCard />
-    <Card colSpan="md:col-span-1" rowSpan="md:row-span-1">
-      <div
-        class="flex h-full flex-col items-center justify-center gap-1 text-xs text-center"
-      >
-        <p>© {new Date().getFullYear()} {SITE.author.fullName}</p>
-        <a
-          class="text-darkslate-300 hover:text-primary-400 underline underline-offset-4"
-          href="https://github.com/Ladvace/astro-bento-portfolio"
-          target="_blank"
-          rel="noopener">Astro Bento template</a
-        >
-      </div>
-    </Card>
   </main>
 </Layout>

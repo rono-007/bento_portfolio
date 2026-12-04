@@ -8,11 +8,12 @@ const CHIP =
 
 <Card
   colSpan="md:col-span-1 lg:col-span-2"
-  rowSpan="lg:row-span-3"
+  rowSpan="lg:row-span-2"
   title="Technical skills"
-  class="pad-lg"
+  padding="p-4"
+  class="[--ns-pad:1rem]"
 >
-  <dl class="grid gap-4 mt-4 lg:grid-cols-2">
+  <dl class="grid gap-x-3 gap-y-2 mt-2 lg:grid-cols-2">
     {
       SITE.skills.map(({ group, items }) => (
         <div>

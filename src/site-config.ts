@@ -22,7 +22,6 @@ export const SITE = {
     github: "https://github.com/rono-007",
     linkedin: "https://www.linkedin.com/in/Ranajoy-Nag",
     email: "iemrono2022@gmail.com",
-    phone: { label: "+91 9874114157", number: "+919874114157" },
   },
   skills: [
     {

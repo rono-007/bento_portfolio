@@ -1,49 +1,80 @@
-export const DOMAIN = "gianmarcocavallo.com";
-
 export const SITE = {
-  site: {
-    domain: DOMAIN,
-    url: `https://${DOMAIN}/`,
-  },
   author: {
-    firstName: "Gianmarco",
-    lastName: "Cavallo",
-    fullName: "Gianmarco Cavallo",
-    shortName: "Gianmarco",
-    jobTitle: "Full Stack Developer",
+    firstName: "Ranajoy",
+    lastName: "Nag",
+    fullName: "Ranajoy Nag",
+    shortName: "Ranajoy",
+    initials: "RN",
+    jobTitle: "Software Engineer",
+    focus: "Python, Backend Development & Applied ML",
+    summary:
+      "2026 Computer Science and Engineering graduate with experience building Python applications, REST APIs and machine learning systems.",
+    interests:
+      "Photography (including astrophotography), cinematography, and reading psychological literature.",
   },
   location: {
-    countryName: "Italy",
-    countryCode: "IT",
-    timezone: "Europe/Rome",
+    city: "Kolkata",
+    countryName: "India",
+    countryCode: "IN",
+    timezone: "Asia/Kolkata",
   },
   links: {
-    github: "https://github.com/Ladvace",
-    repo: "https://github.com/Ladvace/astro-bento-portfolio",
-    linkedin: "https://www.linkedin.com/in/gianmarco-cavallo/",
-    medium: "https://ladvace.medium.com/",
-    dribbble: "https://dribbble.com/Ladvace_Jace",
-    behance: "https://www.behance.net/Ladvace",
-    email: `contact@${DOMAIN}`,
+    github: "https://github.com/rono-007",
+    linkedin: "https://www.linkedin.com/in/Ranajoy-Nag",
+    email: "iemrono2022@gmail.com",
+    phone: { label: "+91 9874114157", number: "+919874114157" },
   },
-  visitedCountries: [
-    "France",
-    "China",
-    "Italy",
-    "Sri Lanka",
-    "Uzbekistan",
-    "Turkey",
-    "Greece",
-    "Malta",
-    "Hungary",
-    "Portugal",
-    "Morocco",
-    "Spain",
-    "Netherlands",
-    "Belgium",
+  skills: [
+    {
+      group: "Languages",
+      items: ["Python", "JavaScript", "TypeScript", "SQL", "HTML/CSS"],
+    },
+    {
+      group: "Application development",
+      items: ["FastAPI", "React", "REST APIs", "PostgreSQL"],
+    },
+    {
+      group: "Machine learning",
+      items: [
+        "PyTorch",
+        "scikit-learn",
+        "LightGBM",
+        "XGBoost",
+        "SARIMA",
+        "Pandas",
+        "NumPy",
+      ],
+    },
+    {
+      group: "Tools and deployment",
+      items: [
+        "Git",
+        "GitHub",
+        "Cloudflare",
+        "Gradio",
+        "Streamlit",
+        "Jupyter Notebook",
+        "Google Colab",
+      ],
+    },
+    {
+      group: "Core concepts",
+      items: [
+        "Object-oriented programming",
+        "Feature engineering",
+        "Time-series forecasting",
+        "Deep learning",
+        "Algorithm design",
+      ],
+    },
+    {
+      group: "Soft skills",
+      items: ["Problem-solving", "Communication", "Teamwork", "Adaptability"],
+    },
   ],
+  visitedCountries: [] as string[],
   works: {
-    detailPages: false, // case study page per work at /works/<id>
-    descriptions: false,
+    detailPages: true,
+    descriptions: true,
   },
 };

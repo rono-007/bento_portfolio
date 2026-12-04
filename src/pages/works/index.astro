@@ -14,7 +14,7 @@ const LINK = "text-darkslate-100 underline underline-offset-4 hover:text-white";
 
 const works = (await getCollection("works")).sort(
   (a, b) =>
-    b.data.year - a.data.year ||
+    (b.data.year ?? 0) - (a.data.year ?? 0) ||
     (a.data.order ?? Infinity) - (b.data.order ?? Infinity),
 );
 
@@ -23,26 +23,16 @@ if (works.length === 0) return Astro.redirect("/");
 
 <Layout
   title="Works"
-  description="Selected projects I've designed and built"
+  description="Selected software engineering and applied ML projects"
 >
   <main class="w-full max-w-3xl mx-auto px-6 py-10 text-white">
     <BackLink href="/" class="mb-8" />
 
     <h1 class="text-4xl font-bold mb-2">Works</h1>
     <p class="text-darkslate-300 text-sm mb-2">
-      Selected projects I've designed and built.
+      Selected software engineering and applied ML projects.
     </p>
-    <p class="text-darkslate-300 text-xs italic mb-10">
-      Some projects and details may have been left out for NDA reasons or to
-      keep things simple. I also love exploring and building side projects and
-      experiments, and most of those aren't listed here either. If you'd like my
-      full CV, <a
-        href={`mailto:${SITE.links.email}`}
-        class="underline underline-offset-4 hover:text-white">reach out</a
-      >.
-    </p>
-
-    <ul class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-3 mt-8">
       {
         works.map(({ id, data }) => (
           <li
@@ -99,20 +89,12 @@ if (works.length === 0) return Astro.redirect("/");
                       data.title
                     )}
                   </h2>
-                  <span
-                    class:list={[
-                      "shrink-0 text-2xs uppercase tracking-wider px-1.5 py-0.5 rounded border",
-                      data.personal
-                        ? "border-primary-500 text-primary-500"
-                        : "border-darkslate-400 text-darkslate-300",
-                    ]}
-                  >
-                    {data.personal ? "Personal" : "Professional"}
-                  </span>
                 </div>
-                <span class="text-xs text-darkslate-300 shrink-0">
-                  {formatWorkYears(data)}
-                </span>
+                {data.year && (
+                  <span class="text-xs text-darkslate-300 shrink-0">
+                    {formatWorkYears(data)}
+                  </span>
+                )}
               </div>
               {SITE.works.descriptions ? (
                 <p class="text-xs text-darkslate-100 m-0 line-clamp-2">

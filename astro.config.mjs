@@ -15,9 +15,7 @@ import { unified } from "@astrojs/markdown-remark";
 import { existsSync, readdirSync } from "node:fs";
 import { DATA_DIR, env } from "./src/lib/data-source.mjs";
 
-const envSiteUrl = env.SITE_URL ?? "https://gianmarcocavallo.com/";
-const site = envSiteUrl.endsWith("/") ? envSiteUrl : `${envSiteUrl}/`;
-const siteNoTrailingSlash = site.endsWith("/") ? site.slice(0, -1) : site;
+const site = env.SITE_URL;
 
 const hasDatabase = Boolean(env.TURSO_DATABASE_URL || env.ASTRO_DB_REMOTE_URL);
 
@@ -34,15 +32,17 @@ const hasBlogPosts =
 export default defineConfig({
   site,
   integrations: [
-    sitemap({
-      filter: (page) =>
-        !page.includes("/guestbook/login") &&
-        (hasDatabase || !new URL(page).pathname.startsWith("/guestbook")) &&
-        (hasBlogPosts || !new URL(page).pathname.startsWith("/blog")),
-    }),
-    robotsTxt({
-      sitemap: `${siteNoTrailingSlash}/sitemap-index.xml`,
-    }),
+    site &&
+      sitemap({
+        filter: (page) =>
+          !page.includes("/guestbook/login") &&
+          (hasDatabase || !new URL(page).pathname.startsWith("/guestbook")) &&
+          (hasBlogPosts || !new URL(page).pathname.startsWith("/blog")),
+      }),
+    site &&
+      robotsTxt({
+        sitemap: new URL("/sitemap-index.xml", site).href,
+      }),
     solidJs(),
     UnoCSS({ injectReset: true }),
     icon(),

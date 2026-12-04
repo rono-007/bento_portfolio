@@ -6,60 +6,7 @@ import { stdin as input, stdout as output } from "node:process";
 
 const repoRoot = process.cwd();
 
-const defaults = {
-  site: { url: "https://gianmarcocavallo.com/" },
-  author: {
-    firstName: "Gianmarco",
-    lastName: "Cavallo",
-    fullName: "Gianmarco Cavallo",
-    jobTitle: "Full Stack Developer",
-  },
-  location: {
-    countryName: "Italy",
-    countryCode: "IT",
-    timezone: "Europe/Rome",
-  },
-  links: {
-    github: "https://github.com/Ladvace",
-    repo: "https://github.com/Ladvace/astro-bento-portfolio",
-    linkedin: "https://www.linkedin.com/in/gianmarco-cavallo/",
-    medium: "https://ladvace.medium.com/",
-    dribbble: "https://dribbble.com/Ladvace_Jace",
-    behance: "https://www.behance.net/Ladvace",
-  },
-  visitedCountries: [
-    "France",
-    "China",
-    "Italy",
-    "Sri Lanka",
-    "Uzbekistan",
-    "Turkey",
-    "Greece",
-    "Malta",
-    "Hungary",
-    "Portugal",
-    "Morocco",
-    "Spain",
-    "Netherlands",
-    "Belgium",
-  ],
-  works: { detailPages: false, descriptions: false },
-};
-
-function toCsvArray(value) {
-  if (!value?.trim()) return [];
-  return value
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-}
-
-function generateSiteConfigFile(domain, siteConfig) {
-  return `export const DOMAIN = ${JSON.stringify(domain)};
-
-export const SITE = ${JSON.stringify(siteConfig, null, 2)};
-`;
-}
+const { SITE: defaults } = await import("../src/site-config.ts");
 
 async function updateDotEnv(envPath, updates) {
   let current = "";
@@ -103,7 +50,7 @@ async function main() {
   while (!domain) {
     const answer = await askOnce(
       "Site URL (used for sitemap/robots)",
-      defaults.site.url,
+      "https://example.com/",
     );
     siteUrl = /^https?:\/\//i.test(answer) ? answer : `https://${answer}`;
     try {
@@ -124,6 +71,7 @@ async function main() {
     "Job title (schema + card title)",
     defaults.author.jobTitle,
   );
+  const city = await askOnce("City", defaults.location.city);
   const countryName = await askOnce(
     "Country name",
     defaults.location.countryName,
@@ -133,51 +81,30 @@ async function main() {
     defaults.location.countryCode,
   );
   const timezone = await askOnce("Timezone (IANA)", defaults.location.timezone);
-  const email = await askOnce("Contact email", `contact@${domain}`);
+  const email = await askOnce("Contact email", defaults.links.email);
 
   const github = await askOnce("GitHub URL", defaults.links.github);
-  const repo = await askOnce("Portfolio repo URL", defaults.links.repo);
   const linkedin = await askOnce("LinkedIn URL", defaults.links.linkedin);
-  const medium = await askOnce("Medium URL", defaults.links.medium);
-  const dribbble = await askOnce("Dribbble URL", defaults.links.dribbble);
-  const behance = await askOnce("Behance URL", defaults.links.behance);
-
-  const visitedCountriesCsv = await askOnce(
-    "Visited countries (comma-separated)",
-    defaults.visitedCountries.join(", "),
-  );
 
   const siteConfig = {
-    site: { domain, url: normalizedSiteUrl },
+    ...defaults,
     author: {
+      ...defaults.author,
       firstName,
       lastName,
       fullName,
       shortName: firstName,
+      initials: firstName.slice(0, 1) + lastName.slice(0, 1),
       jobTitle,
     },
-    location: {
-      countryName,
-      countryCode,
-      timezone,
-    },
-    links: {
-      github,
-      repo,
-      linkedin,
-      medium,
-      dribbble,
-      behance,
-      email,
-    },
-    visitedCountries: [...new Set(toCsvArray(visitedCountriesCsv))],
-    works: defaults.works,
+    location: { city, countryName, countryCode, timezone },
+    links: { ...defaults.links, github, linkedin, email },
   };
 
   const siteConfigPath = path.join(repoRoot, "src", "site-config.ts");
   await writeFile(
     siteConfigPath,
-    generateSiteConfigFile(domain, siteConfig),
+    `export const SITE = ${JSON.stringify(siteConfig, null, 2)};\n`,
     "utf8",
   );
 

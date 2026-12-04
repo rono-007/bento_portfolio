@@ -39,7 +39,9 @@ export const getStaticPaths = (async () => {
       cards.push([
         `/works/${work.id}`,
         {
-          eyebrow: `works · ${formatWorkYears(work.data)}`,
+          eyebrow: ["works", formatWorkYears(work.data)]
+            .filter(Boolean)
+            .join(" · "),
           title: work.data.title,
         },
       ]);
@@ -64,21 +66,13 @@ const element = (
   attributes: Record<string, unknown> = {},
 ): OgElement => ({ type, props: { style, children, ...attributes } });
 
-let assets: Promise<{ font: Buffer; avatar: string }> | undefined;
+let font: Promise<Buffer> | undefined;
 
-function loadAssets() {
-  assets ??= (async () => {
-    const dir = resolve(process.cwd(), "src/assets/og");
-    const [font, avatar] = await Promise.all([
-      readFile(resolve(dir, "DepartureMono-Regular.otf")),
-      readFile(resolve(dir, "avatar.png")),
-    ]);
-    return {
-      font,
-      avatar: `data:image/png;base64,${avatar.toString("base64")}`,
-    };
-  })();
-  return assets;
+function loadFont() {
+  font ??= readFile(
+    resolve(process.cwd(), "src/assets/og/DepartureMono-Regular.otf"),
+  );
+  return font;
 }
 
 function titleSize(title: string) {
@@ -130,19 +124,19 @@ function eyebrowRow(text: string, fontSize = 28) {
   );
 }
 
-function pageCard({ eyebrow, title }: OgCard, avatar: string) {
+function pageCard({ eyebrow, title }: OgCard) {
   return frame([
     element(
-      "img",
+      "div",
       {
         position: "absolute",
-        right: -120,
-        bottom: -40,
-        width: 700,
-        height: 460,
+        right: 72,
+        bottom: 64,
+        fontSize: 164,
+        lineHeight: 1,
+        color: COLORS.primary,
       },
-      undefined,
-      { src: avatar, width: 700, height: 460 },
+      SITE.author.initials,
     ),
     element(
       "div",
@@ -174,39 +168,29 @@ function pageCard({ eyebrow, title }: OgCard, avatar: string) {
             { display: "flex", fontSize: 30 },
             SITE.author.fullName,
           ),
-          element(
-            "div",
-            { display: "flex", fontSize: 24, color: COLORS.muted },
-            SITE.site.domain,
-          ),
         ]),
       ],
     ),
   ]);
 }
 
-function heroCard(avatar: string) {
+function heroCard() {
   return frame([
     element(
-      "img",
+      "div",
       {
         position: "absolute",
-        left: (WIDTH - 760) / 2,
-        top: 34,
-        width: 760,
-        height: 500,
+        top: 110,
+        left: 0,
+        width: WIDTH,
+        display: "flex",
+        justifyContent: "center",
+        fontSize: 250,
+        lineHeight: 1,
+        color: COLORS.primary,
       },
-      undefined,
-      { src: avatar, width: 760, height: 500 },
+      SITE.author.initials,
     ),
-    element("div", {
-      position: "absolute",
-      left: 0,
-      bottom: 0,
-      width: WIDTH,
-      height: 240,
-      backgroundImage: `linear-gradient(to bottom, rgba(17, 17, 17, 0) 0%, ${COLORS.background} 62%)`,
-    }),
     element(
       "div",
       {
@@ -223,7 +207,7 @@ function heroCard(avatar: string) {
         element(
           "div",
           { display: "flex", fontSize: 22, color: COLORS.muted },
-          SITE.site.domain,
+          SITE.author.focus,
         ),
       ],
     ),
@@ -246,15 +230,13 @@ function heroCard(avatar: string) {
 
 export const GET: APIRoute = async ({ props }) => {
   const card = props as OgCard | { hero: true };
-  const { font, avatar } = await loadAssets();
-  const tree = "hero" in card ? heroCard(avatar) : pageCard(card, avatar);
+  const data = await loadFont();
+  const tree = "hero" in card ? heroCard() : pageCard(card);
 
   const svg = await satori(tree as Parameters<typeof satori>[0], {
     width: WIDTH,
     height: HEIGHT,
-    fonts: [
-      { name: "Departure Mono", data: font, weight: 400, style: "normal" },
-    ],
+    fonts: [{ name: "Departure Mono", data, weight: 400, style: "normal" }],
   });
 
   const png = await sharp(Buffer.from(svg)).png({ palette: true }).toBuffer();

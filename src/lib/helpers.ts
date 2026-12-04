@@ -7,10 +7,11 @@ export function formatDate(date: Date): string {
 }
 
 export function formatWorkYears(work: {
-  year: number;
+  year?: number;
   endYear?: number;
   current?: boolean;
 }): string {
+  if (work.year === undefined) return "";
   if (work.current) return `${work.year} – Now`;
   if (work.endYear && work.endYear !== work.year)
     return `${work.year} – ${work.endYear}`;

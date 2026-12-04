@@ -7,20 +7,16 @@ import { ogImagePath } from "../lib/og";
 import { PROFILES } from "../lib/profiles";
 import { normalizePathname } from "../lib/nav-path";
 import { IS_DEMO } from "../lib/data-source.mjs";
-import AvatarCompanion from "../components/AvatarCompanion.astro";
 import GridTransition from "../components/GridTransition.astro";
 import StylePanel from "../components/StylePanel.astro";
 import ChristmasLights from "../components/ChristmasLights.astro";
 import Snowfall from "../components/Snowfall.astro";
 import departureMonoUrl from "../assets/fonts/DepartureMono-Regular.woff2?url";
 import { BUTTON_FRAME, cssVars } from "../lib/nine-slice";
-import { SHEET_BY_THEME } from "../lib/avatar-sprite.mjs";
 
 const buttonFrameVars = `:root{${cssVars(BUTTON_FRAME)}}`;
 
 const path = normalizePathname(Astro.url.pathname);
-const showsAvatar = path === "/" || path === "/404";
-const onEvolution = path === "/evolution";
 
 const departureMonoFace = `
   @font-face {
@@ -38,26 +34,6 @@ const headBootstrap = `
   try {
     if ((localStorage.getItem("cardBorder") ?? "custom") === "custom")
       document.documentElement.classList.add("cards-custom");
-    if (localStorage.getItem("companionEnabled") === "false")
-      document.documentElement.classList.add("companion-off");
-    ${
-      showsAvatar
-        ? `
-    var sheetsByTheme = ${JSON.stringify(SHEET_BY_THEME)};
-    var sheetUrl =
-      sheetsByTheme[localStorage.getItem("theme")] || sheetsByTheme.default;
-    document.documentElement.style.setProperty(
-      "--memoji-sheet",
-      'url("' + sheetUrl + '")',
-    );
-    var preloadLink = document.createElement("link");
-    preloadLink.rel = "preload";
-    preloadLink.as = "image";
-    preloadLink.href = sheetUrl;
-    preloadLink.fetchPriority = "high";
-    document.head.appendChild(preloadLink);`
-        : ""
-    }
   } catch {}
 `;
 
@@ -67,19 +43,11 @@ interface Props {
   page?: "travel" | "blog" | "work";
   pubDate?: Date | string;
   hideSoundToggle?: boolean;
-  hideCompanion?: boolean;
   noindex?: boolean;
 }
 
-const {
-  title,
-  description,
-  page,
-  pubDate,
-  hideSoundToggle,
-  hideCompanion,
-  noindex,
-} = Astro.props;
+const { title, description, page, pubDate, hideSoundToggle, noindex } =
+  Astro.props;
 const documentTitle = title
   ? `${title} | ${SITE.author.fullName}`
   : `${SITE.author.fullName} - ${SITE.author.jobTitle}`;
@@ -96,26 +64,16 @@ const person = {
   "@id": personId,
   name: SITE.author.fullName,
   url: siteUrl.href,
-  image: new URL("/web-app-manifest-512x512.png", siteUrl).href,
+  image: new URL("/og/index.png", siteUrl).href,
   jobTitle: SITE.author.jobTitle,
   email: `mailto:${SITE.links.email}`,
   address: {
     "@type": "PostalAddress",
+    addressLocality: SITE.location.city,
     addressCountry: SITE.location.countryCode,
   },
   sameAs: PROFILES.map((profile) => profile.href),
-  knowsAbout: [
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "Astro",
-    "Solid.js",
-    "Svelte",
-    "Node.js",
-    "Web animation",
-    "User experience",
-    "Web development",
-  ],
+  knowsAbout: SITE.skills.slice(0, 3).flatMap(({ items }) => items),
 };
 
 const website = {
@@ -165,17 +123,16 @@ const schema = {
     <script is:inline set:html={headBootstrap} />
     <ClientRouter />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content={SITE.author.fullName} />
     <link rel="manifest" href="/site.webmanifest" />
     <meta content={Astro.generator} name="generator" />
     <title>{documentTitle}</title>
     <meta content={description} name="description" />
     <meta
-      content={noindex || IS_DEMO ? "noindex, nofollow" : "index, follow"}
+      content={noindex || IS_DEMO || !Astro.site
+        ? "noindex, nofollow"
+        : "index, follow"}
       name="robots"
     />
     <meta name="theme-color" content="#171717" />
@@ -212,18 +169,6 @@ const schema = {
       set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")}
       type="application/ld+json"
     />
-    {
-      import.meta.env.UMAMI_WEBSITE_ID && (
-        <script
-          defer
-          is:inline
-          src="https://cloud.umami.is/script.js"
-          data-website-id={import.meta.env.UMAMI_WEBSITE_ID}
-          data-domains={SITE.site.domain}
-        />
-      )
-    }
-
     <style is:inline set:html={buttonFrameVars}></style>
     <slot name="head" />
   </head>
@@ -245,62 +190,29 @@ const schema = {
     <GridTransition />
     <slot />
     {
-      (!hideSoundToggle || !hideCompanion) && (
+      !hideSoundToggle && (
         <div
           id="site-tools"
           class="fixed bottom-4 right-4 md:bottom-6 z-50 flex flex-col items-center gap-2"
         >
-          {!hideCompanion && <AvatarCompanion />}
           <div
             id="site-tools-items"
             class="site-tools-items flex flex-col items-center gap-2"
           >
-            {!onEvolution && (
-              <a
-                href="/evolution/"
-                aria-label="See how this site evolved"
-                title="See how this site evolved"
-                class="chrome--ns tool-btn"
-              >
-                <Icon name="pixel-history" class="w-4 h-4" />
-              </a>
-            )}
-            {!hideSoundToggle && <StylePanel />}
-            {!hideCompanion && (
-              <button
-                id="companion-toggle"
-                type="button"
-                aria-pressed="true"
-                aria-label="Toggle the walking avatar"
-                title="Toggle the walking avatar"
-                class="chrome--ns tool-btn"
-              >
-                <Icon name="pixel-walker" class="companion-icon-on w-4 h-4" />
-                <Icon
-                  name="pixel-walker-off"
-                  class="companion-icon-off w-4 h-4"
-                />
-              </button>
-            )}
-            {!hideSoundToggle && (
-              <button
-                id="sound-toggle"
-                aria-label="Toggle sound"
-                title="Toggle sound"
-                class="chrome--ns tool-btn"
-              >
-                <Icon
-                  id="sound-icon-on"
-                  name="pixel-sound-on"
-                  class="w-4 h-4"
-                />
-                <Icon
-                  id="sound-icon-off"
-                  name="pixel-sound-off"
-                  class="w-4 h-4 hidden"
-                />
-              </button>
-            )}
+            <StylePanel />
+            <button
+              id="sound-toggle"
+              aria-label="Toggle sound"
+              title="Toggle sound"
+              class="chrome--ns tool-btn"
+            >
+              <Icon id="sound-icon-on" name="pixel-sound-on" class="w-4 h-4" />
+              <Icon
+                id="sound-icon-off"
+                name="pixel-sound-off"
+                class="w-4 h-4 hidden"
+              />
+            </button>
           </div>
           <button
             id="site-tools-toggle"
@@ -406,14 +318,6 @@ const schema = {
 </script>
 
 <style is:global>
-  .companion-icon-off,
-  #companion-toggle[aria-pressed="false"] .companion-icon-on {
-    display: none;
-  }
-  #companion-toggle[aria-pressed="false"] .companion-icon-off {
-    display: inline;
-  }
-
   @media (max-width: 1279.98px) {
     #site-tools:not(.is-open) .site-tools-items {
       display: none;

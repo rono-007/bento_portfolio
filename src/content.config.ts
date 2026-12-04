@@ -20,7 +20,7 @@ const works = defineCollection({
     z.object({
       title: z.string(),
       description: z.string(),
-      year: z.number(),
+      year: z.number().optional(),
       current: z.boolean().default(false),
       endYear: z.number().optional(),
       role: z.string().optional(),

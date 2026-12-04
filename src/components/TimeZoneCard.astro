@@ -32,10 +32,13 @@ const PILL =
   let tickTimeout: ReturnType<typeof setTimeout>;
 
   const scheduleTick = () => {
-    tickTimeout = setTimeout(() => {
-      updateClocks();
-      scheduleTick();
-    }, 60_000 - (Date.now() % 60_000));
+    tickTimeout = setTimeout(
+      () => {
+        updateClocks();
+        scheduleTick();
+      },
+      60_000 - (Date.now() % 60_000),
+    );
   };
   let use24HourOverride: boolean | null = null;
   let previewMinutes: number | null = null;
@@ -233,13 +236,13 @@ const PILL =
   <div data-clock-group class="flex flex-col h-full justify-center">
     <ClockReading
       timezone={SITE.location.timezone}
-      place={`in ${SITE.location.countryName}`}
+      place={`in ${SITE.location.city}`}
     >
       <div class="flex items-center gap-1.5 self-stretch">
         <span
           class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse flex-shrink-0"
         ></span>
-        <span class={LABEL}>in {SITE.location.countryName}</span>
+        <span class={LABEL}>in {SITE.location.city}</span>
         <div class="ml-auto flex items-center gap-1.5">
           <button
             id="clockReset"

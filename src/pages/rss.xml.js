@@ -30,6 +30,7 @@ const renderContent = (post, site) => {
 };
 
 export async function GET(context) {
+  const site = context.site ?? context.url.origin;
   const blog = (await getCollection("blog")).sort(
     (first, second) =>
       second.data.pubDate.getTime() - first.data.pubDate.getTime(),
@@ -37,12 +38,12 @@ export async function GET(context) {
   return rss({
     title: `${SITE.author.fullName}'s Blog`,
     description: `Posts by ${SITE.author.fullName}`,
-    site: context.site,
+    site,
     items: blog.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      content: renderContent(post, context.site),
+      content: renderContent(post, site),
       link: `/blog/${post.id}/`,
     })),
   });

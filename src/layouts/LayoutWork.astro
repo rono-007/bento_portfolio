@@ -26,7 +26,7 @@ const LINK =
       <div
         class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500"
       >
-        <span>{formatWorkYears(work)}</span>
+        {work.year && <span>{formatWorkYears(work)}</span>}
         {work.role && <span>{work.role}</span>}
         {
           work.url && (

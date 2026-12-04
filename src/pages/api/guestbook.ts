@@ -73,7 +73,11 @@ export const POST: APIRoute = async (context) => {
         return errorResponse("Replies can't be replied to", 400);
       }
 
-      author = { name: SITE.author.fullName, website: SITE.site.url, parentId };
+      author = {
+        name: SITE.author.fullName,
+        website: context.site?.href ?? context.url.origin,
+        parentId,
+      };
     } else {
       const nameText = trimmedText(name, 100);
       if (!nameText || !messageText) {
